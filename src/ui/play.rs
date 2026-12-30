@@ -74,7 +74,7 @@ impl Session {
 const PAUSE_ITEMS: [&str; 5] = ["RESUME", "RESTART", "HOW TO PLAY", "LIBRARY", "MAIN MENU"];
 const RESULT_ITEMS: [&str; 4] = ["PLAY AGAIN", "CHANGE SETUP", "LIBRARY", "MAIN MENU"];
 
-fn seed_now() -> u64 {
+pub fn seed_now() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(1, |d| d.as_nanos() as u64)
@@ -196,32 +196,7 @@ impl App {
             ses.game.tick(input);
             ticks += 1;
             track_fx(&mut ses.fx, &ses.game);
-            for e in &ses.game.events {
-                let s = match e {
-                    Event::Shift => Some(Sfx::Move),
-                    Event::Rotate => Some(Sfx::Rotate),
-                    Event::HardDrop => Some(Sfx::HardDrop),
-                    Event::Lock
-                        if !ses
-                            .game
-                            .events
-                            .iter()
-                            .any(|e| matches!(e, Event::Clear(_) | Event::HardDrop)) =>
-                    {
-                        Some(Sfx::Lock)
-                    }
-                    Event::Clear(n) => Some(Sfx::Clear(*n)),
-                    Event::LevelUp => Some(Sfx::LevelUp),
-                    Event::GameOver => Some(Sfx::GameOver),
-                    Event::Complete => Some(Sfx::Complete),
-                    _ => None,
-                };
-                if let Some(s) = s
-                    && !sounds.contains(&s)
-                {
-                    sounds.push(s);
-                }
-            }
+            event_sounds(&ses.game.events, &mut sounds);
             if ses.game.is_finished() {
                 break;
             }
@@ -529,6 +504,31 @@ impl App {
             v.push("WALL KICKS ON".into());
         }
         v
+    }
+}
+
+/// Sounds for one tick's game events, added to `out` without repeats.
+pub fn event_sounds(events: &[Event], out: &mut Vec<Sfx>) {
+    let louder = events
+        .iter()
+        .any(|e| matches!(e, Event::Clear(_) | Event::HardDrop));
+    for e in events {
+        let s = match e {
+            Event::Shift => Some(Sfx::Move),
+            Event::Rotate => Some(Sfx::Rotate),
+            Event::HardDrop => Some(Sfx::HardDrop),
+            Event::Lock if !louder => Some(Sfx::Lock),
+            Event::Clear(n) => Some(Sfx::Clear(*n)),
+            Event::LevelUp => Some(Sfx::LevelUp),
+            Event::GameOver => Some(Sfx::GameOver),
+            Event::Complete => Some(Sfx::Complete),
+            _ => None,
+        };
+        if let Some(s) = s
+            && !out.contains(&s)
+        {
+            out.push(s);
+        }
     }
 }
 

@@ -3,15 +3,16 @@ use crate::app::{App, ScreenId, cabinet_name};
 use crate::audio::Sfx;
 use crate::input::Nav;
 use crate::render::font::ARROW_RIGHT;
-use crate::render::hex;
+use crate::render::{Painter, hex};
 
 #[derive(Default)]
 pub struct MenuView {
     pub sel: usize,
 }
 
-const ITEMS: [&str; 7] = [
+const ITEMS: [&str; 8] = [
     "PLAY",
+    "WATCH",
     "GAME LIBRARY",
     "HIGH SCORES",
     "SETTINGS",
@@ -20,8 +21,8 @@ const ITEMS: [&str; 7] = [
     "EXIT",
 ];
 const MX: f32 = 56.0;
-const MY: f32 = 128.0;
-const ROW: f32 = 25.0;
+const MY: f32 = 122.0;
+const ROW: f32 = 23.0;
 
 impl App {
     pub fn update_menu(&mut self, nav: Nav, mouse: Mouse) {
@@ -60,21 +61,25 @@ impl App {
                 let cab = self.settings.last_cabinet;
                 self.start_game(cab);
             }
-            1 => self.go(ScreenId::Library),
-            2 => {
+            1 => {
+                let cab = self.settings.watch_cabinet;
+                self.open_watch(cab);
+            }
+            2 => self.go(ScreenId::Library),
+            3 => {
                 self.scores_view.cab = self.settings.last_cabinet.index();
                 self.scores_view.cat = 0;
                 self.go(ScreenId::Scores);
             }
-            3 => {
+            4 => {
                 self.return_to = ScreenId::Menu;
                 self.go(ScreenId::Settings);
             }
-            4 => {
+            5 => {
                 self.return_to = ScreenId::Menu;
                 self.go(ScreenId::Controls);
             }
-            5 => {
+            6 => {
                 self.mods_view = Default::default();
                 self.go(ScreenId::Mods);
             }
@@ -97,13 +102,14 @@ impl App {
                 p.big_text(MX, y + 1.0, &ARROW_RIGHT.to_string(), AMBER, 1.0);
             }
             p.big_text(MX + 16.0, y, item, if sel { TEXT } else { DIM }, 2.0);
-            if i == 0 {
-                p.text(
-                    MX + 96.0,
-                    y + 4.0,
-                    cabinet_name(self.settings.last_cabinet),
-                    if sel { GREEN } else { hex(0x3c6a4c) },
-                );
+            let note = match i {
+                0 => Some(cabinet_name(self.settings.last_cabinet)),
+                1 => Some(cabinet_name(self.settings.watch_cabinet)),
+                _ => None,
+            };
+            if let Some(note) = note {
+                let x = MX + 16.0 + Painter::text_width(item) * 2.0 + 16.0;
+                p.text(x, y + 4.0, note, if sel { GREEN } else { hex(0x3c6a4c) });
             }
         }
 
@@ -120,7 +126,8 @@ impl App {
             picture(&tex, px + 6.0, py + 18.0, pw - 12.0, ph - 24.0);
         }
         let p = self.painter(self.pipe(None));
-        p.text_right(W - 14.0, H - 32.0, "V1.0  BY HAMSHAMB", hex(0x4a5266));
+        let version = concat!("V", env!("CARGO_PKG_VERSION"), "  BY HAMSHAMB");
+        p.text_right(W - 14.0, H - 32.0, version, hex(0x4a5266));
         footer(
             &p,
             "ARROWS SELECT   ENTER CONFIRM   F11 FULLSCREEN   F5 CRT   M MUTE",

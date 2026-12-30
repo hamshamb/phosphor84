@@ -36,6 +36,7 @@ pub enum ScreenId {
     Settings,
     Controls,
     Mods,
+    Watch,
 }
 
 /// An attract-mode game driven by the bot, used for previews.
@@ -144,6 +145,7 @@ pub struct App {
     pub settings_view: SettingsView,
     pub controls_view: ControlsView,
     pub mods_view: crate::ui::modlist::ModsView,
+    pub watch: Option<crate::ui::watch::Watch>,
     pub demos: Vec<Demo>,
     previews: Vec<Option<RenderTarget>>,
     pub time: f64,
@@ -206,6 +208,7 @@ impl App {
             settings_view: SettingsView::default(),
             controls_view: ControlsView::default(),
             mods_view: Default::default(),
+            watch: None,
             demos,
             previews: vec![None; 8],
             time: 0.0,
@@ -315,7 +318,7 @@ impl App {
         let c = &s.crt;
         Fx {
             integer_scale: s.integer_scale,
-            zoom: if self.screen == ScreenId::Play {
+            zoom: if matches!(self.screen, ScreenId::Play | ScreenId::Watch) {
                 s.game_size.level()
             } else {
                 0
@@ -411,6 +414,14 @@ impl App {
                     .track
                     .and_then(|i| crate::audio::tracks_for(ses.cab).get(i).copied());
                 (profile, track.filter(|_| ses.music_allowed()))
+            }
+            (_, ScreenId::Watch) if self.watch.is_some() => {
+                let cab = self.watch.as_ref().map_or(CabinetId::Super, |w| w.cab);
+                let prefs = s.setups[cab.index()];
+                let track = prefs
+                    .track
+                    .and_then(|i| crate::audio::tracks_for(cab).get(i).copied());
+                (Profile::for_cabinet(cab), track)
             }
             _ => (Profile::Shell, s.menu_music.then_some(0)),
         };
@@ -594,7 +605,7 @@ impl App {
         let (pw, ph) = physical_screen();
         let s = &self.settings;
         self.touch_layout = Layout::new(pw, ph, s.touch_size, s.touch_swap);
-        if self.screen != ScreenId::Play {
+        if !matches!(self.screen, ScreenId::Play | ScreenId::Watch) {
             // Menus keep their header strip free: the button covers the logo text there.
             let d = self.display.dest();
             let k = d.h / ui::H;
@@ -622,18 +633,24 @@ impl App {
             ScreenId::Settings => self.update_settings(nav, mouse),
             ScreenId::Controls => self.update_controls(nav, mouse),
             ScreenId::Mods => self.update_mods(nav, mouse),
+            ScreenId::Watch => self.update_watch(nav, mouse, dt),
         }
     }
 
     fn draw(&mut self, dt: f32) {
-        let (screen_kind, size) = match (&self.session, self.screen) {
-            (Some(ses), ScreenId::Play) => {
-                let info = skins::info(ses.cab);
+        let playing = match (self.screen, &self.session, &self.watch) {
+            (ScreenId::Play, Some(ses), _) => Some(ses.cab),
+            (ScreenId::Watch, _, Some(w)) => Some(w.cab),
+            _ => None,
+        };
+        let (screen_kind, size) = match playing {
+            Some(cab) => {
+                let info = skins::info(cab);
                 (info.screen, info.size)
             }
             _ => (Screen::Crt, (ui::W as u32, ui::H as u32)),
         };
-        if self.screen != ScreenId::Play {
+        if playing.is_none() {
             self.prepare_previews();
         }
         self.display.begin(size.0, size.1);
@@ -646,6 +663,7 @@ impl App {
             ScreenId::Settings => self.draw_settings(),
             ScreenId::Controls => self.draw_controls(),
             ScreenId::Mods => self.draw_mods(),
+            ScreenId::Watch => self.draw_watch(),
         }
         let fx = self.fx();
         self.display.present(&fx, screen_kind, dt, self.time);
@@ -672,6 +690,37 @@ impl App {
                 self.settings.touch_opacity,
                 running,
             );
+        }
+        if let Some(w) = self
+            .watch
+            .as_ref()
+            .filter(|_| self.screen == ScreenId::Watch)
+        {
+            let left = w.hud_until - self.time;
+            if left > 0.0 {
+                let alpha = left.min(0.5) as f32 * 2.0;
+                let s = &self.settings;
+                let cycle = if s.watch_cycle { "   CYCLING" } else { "" };
+                let lines = [
+                    format!(
+                        "WATCHING  {}   GAME {}   SPEED {}{cycle}",
+                        cabinet_name(w.cab),
+                        w.games,
+                        s.watch_speed.name()
+                    ),
+                    "LEFT RIGHT  CABINET    UP DOWN  SPEED    C  CYCLE    ESC  EXIT".to_string(),
+                ];
+                let width = lines
+                    .iter()
+                    .map(|l| Painter::text_width(l))
+                    .fold(0.0, f32::max);
+                let (bw, bh) = ((width + 16.0) * k, 30.0 * k);
+                let x = ((pw - bw) / 2.0).round();
+                let y = (ph - bh - 8.0 * k).round();
+                p.rect_a(x, y, bw, bh, hex(0x0a0c12), 0.85 * alpha);
+                p.glyphs(x + 8.0 * k, y + 5.0 * k, &lines[0], ui::AMBER, alpha, k, k);
+                p.glyphs(x + 8.0 * k, y + 17.0 * k, &lines[1], ui::DIM, alpha, k, k);
+            }
         }
         if let Some((msg, at)) = &self.toast {
             let age = self.time - at;

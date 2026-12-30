@@ -9,6 +9,7 @@ pub mod play;
 pub mod scores;
 pub mod settings;
 pub mod setup;
+pub mod watch;
 
 use crate::engine::piece::Kind;
 use crate::render::{Painter, Rgb, hex};

@@ -5,6 +5,44 @@ use serde::{Deserialize, Serialize};
 
 pub const SETTINGS_VERSION: u32 = 1;
 
+/// How fast the bot plays in watch mode.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub enum WatchSpeed {
+    Slow,
+    #[default]
+    Normal,
+    Fast,
+    Max,
+}
+
+impl WatchSpeed {
+    pub const ALL: [WatchSpeed; 4] = [
+        WatchSpeed::Slow,
+        WatchSpeed::Normal,
+        WatchSpeed::Fast,
+        WatchSpeed::Max,
+    ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            WatchSpeed::Slow => "SLOW",
+            WatchSpeed::Normal => "NORMAL",
+            WatchSpeed::Fast => "FAST",
+            WatchSpeed::Max => "MAX",
+        }
+    }
+
+    pub fn pace(self) -> crate::engine::bot::Pace {
+        use crate::engine::bot::Pace;
+        match self {
+            WatchSpeed::Slow => Pace { tap: 12, think: 30 },
+            WatchSpeed::Normal => Pace { tap: 6, think: 12 },
+            WatchSpeed::Fast => Pace { tap: 3, think: 2 },
+            WatchSpeed::Max => Pace { tap: 1, think: 0 },
+        }
+    }
+}
+
 /// How much of the window the game picture may use. It always stays centred.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub enum GameSize {
@@ -312,6 +350,10 @@ pub struct Settings {
     pub no_flicker: bool,
     pub captions: bool,
     pub last_cabinet: CabinetId,
+    pub watch_cabinet: CabinetId,
+    pub watch_speed: WatchSpeed,
+    /// Move to the next cabinet after each watched game.
+    pub watch_cycle: bool,
     pub setups: [SetupPrefs; 8],
     pub initials: String,
 }
@@ -371,6 +413,9 @@ impl Default for Settings {
             no_flicker: false,
             captions: false,
             last_cabinet: CabinetId::Cartridge,
+            watch_cabinet: CabinetId::Super,
+            watch_speed: WatchSpeed::Normal,
+            watch_cycle: false,
             setups: [SetupPrefs::default(); 8],
             initials: "AAA".to_string(),
         }

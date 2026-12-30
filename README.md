@@ -90,6 +90,26 @@ Themes recolour a cabinet without changing its rules. Accessibility options cove
 contrast, reduced motion, no flashing, no CRT flicker, large menu text, per-piece
 patterns and on-screen captions for important sounds.
 
+## Watch mode
+
+**Watch** on the main menu, or **W** on a cabinet in the library, lets the bot play endless
+games while you watch. While the stack is low it builds flat, keeps the right-hand column
+open and saves it for four-line clears; when the stack gets high it switches to survival.
+When a game ends the next one starts on its own.
+
+| Key | Action |
+| --- | --- |
+| Left / Right | Previous / next cabinet |
+| Up / Down | Faster / slower: slow, normal, fast or max |
+| C | Move to the next cabinet after each game |
+| Esc | Back to the menu |
+
+On a touch screen, tap the left or right half of the picture to change cabinet and drag
+up or down to change speed. The controls line hides after a few seconds and comes back on
+any input. Watched games never count for high scores. The bot speeds up on its own when
+gravity gets too fast for the chosen speed, so slow and normal stay readable without the
+bot losing every game early.
+
 ## Mods
 
 Mods add colour themes, songs and rule variants written as plain JSON. They cannot run

@@ -33,7 +33,17 @@ Turn tables (`engine::piece`) are built with `const fn` from base shapes: top-al
 centred box, and right- or left-handed pivot. Randomizers live in `engine::random` and run
 on a seeded xorshift generator, so a seed and an input sequence always replay the same
 game. `engine::replay` records inputs as one `u16` per frame and is used by the tests.
-`engine::bot` plays the attract-mode demos.
+`engine::bot` plays the attract-mode demos and watch mode through ordinary inputs. It only
+plans placements it can reach (turn at spawn, slide along the row, drop), and looks one
+piece ahead using the preview queue, examining the next piece for its six best first moves.
+Its evaluation uses the usual board features (holes, row and column transitions, wells,
+landing height). In build mode the right-hand column counts as a wall so an open well is
+not penalised, one to three line clears cost points and four-line clears earn many; it
+switches to survival when the stack passes 60% of the visible height or has holes, and back
+only once the stack is under 35% with no holes. `Pace` sets ticks between taps and a short
+think pause; the bot shortens both when the time before the piece lands is too short.
+`tests/bot.rs` checks it survives and clears lines on every cabinet, and has an ignored
+`report` test that prints per-cabinet statistics.
 
 ## Timing
 

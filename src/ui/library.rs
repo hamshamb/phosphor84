@@ -92,6 +92,9 @@ impl App {
         if nav.back {
             self.sfx(Sfx::MenuBack);
             self.go(ScreenId::Menu);
+        } else if macroquad::input::is_key_pressed(macroquad::input::KeyCode::W) {
+            self.sfx(Sfx::MenuOk);
+            self.open_watch(CabinetId::ALL[self.library.sel]);
         } else if confirm {
             self.sfx(Sfx::MenuOk);
             self.open_setup(CabinetId::ALL[self.library.sel]);
@@ -207,6 +210,9 @@ impl App {
                 if sel { TEXT } else { DIM },
             );
         }
-        footer(&p, "LEFT RIGHT  BROWSE    ENTER  SELECT    ESC  BACK");
+        footer(
+            &p,
+            "LEFT RIGHT  BROWSE    ENTER  SELECT    W  WATCH    ESC  BACK",
+        );
     }
 }
