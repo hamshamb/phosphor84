@@ -43,6 +43,7 @@ executable instead, create an empty `portable.txt` beside it or turn on
 | F11 | Fullscreen |
 | F5 / F6 | CRT effects / scanlines |
 | F7 / F8 | Music / sound effects |
+| F9 | Game size: fill, large, medium, small |
 | M | Mute |
 | F3 | Performance overlay |
 
@@ -78,7 +79,9 @@ is the time Windows itself takes to deliver the touch.
 ## Display
 
 The picture is drawn at each cabinet's native resolution and scaled by whole numbers, so
-pixels stay square and sharp. CRT curvature, scanlines, phosphor glow, shadow mask,
+pixels stay square and sharp. The picture stays centred in the window, and **Game size**
+(or F9 during play) chooses how much of the window it fills: fill, large (the default),
+medium or small. CRT curvature, scanlines, phosphor glow, shadow mask,
 vignette, colour bleed, persistence, noise and signal wobble can each be switched on and
 tuned, or picked as a preset. The handheld cabinets have their own LCD grid, ghosting,
 tint and backlight options. None of these effects touch the game simulation.

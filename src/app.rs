@@ -11,7 +11,7 @@ use crate::render::theme::{Grade, LcdTint, Theme};
 use crate::render::{ColorPipe, Painter, font, hex};
 use crate::storage::Storage;
 use crate::storage::scores::ScoreBook;
-use crate::storage::settings::{Settings, TouchMode};
+use crate::storage::settings::{GameSize, Settings, TouchMode};
 use crate::touch::{self, Layout, Touch, Visible};
 use crate::ui::controls::ControlsView;
 use crate::ui::library::LibraryView;
@@ -315,6 +315,11 @@ impl App {
         let c = &s.crt;
         Fx {
             integer_scale: s.integer_scale,
+            zoom: if self.screen == ScreenId::Play {
+                s.game_size.level()
+            } else {
+                0
+            },
             smooth: !s.pixel_perfect,
             crt: c.enabled,
             scanlines: c.scanlines,
@@ -373,6 +378,12 @@ impl App {
         }
         if is_key_pressed(KeyCode::F3) {
             s.perf_overlay = !s.perf_overlay;
+        }
+        if is_key_pressed(KeyCode::F9) {
+            let all = GameSize::ALL;
+            let i = all.iter().position(|&g| g == s.game_size).unwrap_or(0);
+            s.game_size = all[(i + 1) % all.len()];
+            msg = Some(format!("GAME SIZE {}", s.game_size.name()));
         }
         let typing = self.screen == ScreenId::Controls && self.controls_view.waiting
             || self.session.as_ref().is_some_and(|ses| ses.entering_name());

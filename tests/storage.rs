@@ -188,3 +188,23 @@ fn civil_dates() {
     assert_eq!(civil_date(19723), "2024-01-01");
     assert_eq!(civil_date(20513), "2026-03-01");
 }
+
+#[test]
+fn game_sizes_shrink_in_whole_steps_and_never_vanish() {
+    use phosphor84::render::display::whole_scale;
+    // Pocket (160x144) and cartridge (256x224) in 720p and 1080p windows.
+    assert_eq!(
+        [0, 1, 2, 3].map(|l| whole_scale(1080.0 / 144.0, l)),
+        [7.0, 6.0, 5.0, 4.0]
+    );
+    assert_eq!(
+        [0, 1, 2, 3].map(|l| whole_scale(1080.0 / 224.0, l)),
+        [4.0, 3.0, 2.0, 1.0]
+    );
+    assert_eq!(
+        [0, 1, 2, 3].map(|l| whole_scale(720.0 / 224.0, l)),
+        [3.0, 2.0, 1.0, 1.0]
+    );
+    assert_eq!(whole_scale(1.2, 3), 1.0);
+    assert_eq!(whole_scale(10.0, 99), whole_scale(10.0, 3));
+}

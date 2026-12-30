@@ -6,6 +6,8 @@ use macroquad::prelude::*;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Fx {
     pub integer_scale: bool,
+    /// Picture size: 0 fills the window, each level up is smaller.
+    pub zoom: usize,
     pub smooth: bool,
     pub crt: bool,
     pub scanlines: bool,
@@ -134,9 +136,9 @@ impl Display {
         let (w, h) = (self.size.0 as f32, self.size.1 as f32);
         let fit = (pw / w).min(ph / h);
         let scale = if fx.integer_scale && fit >= 1.0 {
-            fit.floor()
+            whole_scale(fit, fx.zoom)
         } else {
-            fit
+            fit * ZOOM[fx.zoom.min(ZOOM.len() - 1)]
         };
         let (dw, dh) = ((w * scale).round(), (h * scale).round());
         self.dest = Rect::new(((pw - dw) / 2.0).floor(), ((ph - dh) / 2.0).floor(), dw, dh);
@@ -405,6 +407,19 @@ impl Display {
             }
         }
     }
+}
+
+/// Share of the window each picture size aims for.
+const ZOOM: [f32; 4] = [1.0, 0.85, 0.7, 0.55];
+
+/// Whole-number scale for a size level. Each smaller size is at least one step below the
+/// one before while that stays at 1x or more, so every setting visibly changes the picture.
+pub fn whole_scale(fit: f32, level: usize) -> f32 {
+    let mut scale = fit.floor().max(1.0);
+    for share in &ZOOM[1..=level.min(ZOOM.len() - 1)] {
+        scale = (scale - 1.0).min((fit * share).round()).max(1.0);
+    }
+    scale
 }
 
 fn opaque_blend() -> Option<Material> {

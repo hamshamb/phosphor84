@@ -5,6 +5,39 @@ use serde::{Deserialize, Serialize};
 
 pub const SETTINGS_VERSION: u32 = 1;
 
+/// How much of the window the game picture may use. It always stays centred.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub enum GameSize {
+    Fill,
+    #[default]
+    Large,
+    Medium,
+    Small,
+}
+
+impl GameSize {
+    pub const ALL: [GameSize; 4] = [
+        GameSize::Fill,
+        GameSize::Large,
+        GameSize::Medium,
+        GameSize::Small,
+    ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            GameSize::Fill => "FILL",
+            GameSize::Large => "LARGE",
+            GameSize::Medium => "MEDIUM",
+            GameSize::Small => "SMALL",
+        }
+    }
+
+    /// 0 for fill, counting up as the picture gets smaller.
+    pub fn level(self) -> usize {
+        self as usize
+    }
+}
+
 /// When the on-screen gamepad shows.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub enum TouchMode {
@@ -245,6 +278,7 @@ pub struct Settings {
     pub fullscreen: bool,
     pub window: (u32, u32),
     pub integer_scale: bool,
+    pub game_size: GameSize,
     pub pixel_perfect: bool,
     pub vsync: bool,
     pub fps_limit: u32,
@@ -303,6 +337,7 @@ impl Default for Settings {
             fullscreen: false,
             window: (1280, 720),
             integer_scale: true,
+            game_size: GameSize::Large,
             pixel_perfect: true,
             vsync: true,
             fps_limit: 0,

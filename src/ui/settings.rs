@@ -8,7 +8,7 @@ use crate::input::Nav;
 use crate::render::font::{ARROW_LEFT, ARROW_RIGHT};
 use crate::render::theme::{LcdTint, Theme};
 use crate::render::{Painter, hex};
-use crate::storage::settings::{CrtPreset, Settings, TouchMode};
+use crate::storage::settings::{CrtPreset, GameSize, Settings, TouchMode};
 use macroquad::prelude::{request_new_screen_size, screen_dpi_scale, set_fullscreen};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -16,6 +16,7 @@ enum Item {
     Fullscreen,
     Window,
     IntegerScale,
+    PictureSize,
     PixelPerfect,
     Vsync,
     FpsLimit,
@@ -85,6 +86,7 @@ const TABS: [(&str, &[Item]); 6] = [
             Fullscreen,
             Window,
             IntegerScale,
+            PictureSize,
             PixelPerfect,
             Vsync,
             FpsLimit,
@@ -201,6 +203,7 @@ fn label(item: Item) -> &'static str {
         Fullscreen => "FULLSCREEN",
         Window => "WINDOW SIZE",
         IntegerScale => "INTEGER SCALING",
+        PictureSize => "GAME SIZE",
         PixelPerfect => "PIXEL PERFECT",
         Vsync => "VSYNC",
         FpsLimit => "FRAME LIMIT",
@@ -265,6 +268,7 @@ fn label(item: Item) -> &'static str {
 fn help(item: Item) -> &'static str {
     match item {
         IntegerScale => "WHOLE-NUMBER SCALING KEEPS EVERY PIXEL THE SAME SIZE.",
+        PictureSize => "HOW MUCH OF THE WINDOW THE GAME USES. F9 CYCLES IT IN PLAY.",
         PixelPerfect => "OFF SMOOTHS THE PICTURE INSTEAD OF SHARP PIXELS.",
         Vsync => "TAKES EFFECT THE NEXT TIME THE GAME STARTS.",
         FpsLimit => "CAPS RENDERING. GAME SPEED NEVER CHANGES.",
@@ -305,6 +309,7 @@ fn value(app: &App, item: Item) -> String {
         Fullscreen => b(s.fullscreen),
         Window => format!("{}X{}", s.window.0, s.window.1),
         IntegerScale => b(s.integer_scale),
+        PictureSize => s.game_size.name().into(),
         PixelPerfect => b(s.pixel_perfect),
         Vsync => b(s.vsync),
         FpsLimit => {
@@ -417,6 +422,7 @@ impl App {
                 }
             }
             IntegerScale => flip(&mut s.integer_scale),
+            PictureSize => s.game_size = cycle(&GameSize::ALL, s.game_size, dir),
             PixelPerfect => flip(&mut s.pixel_perfect),
             Vsync => flip(&mut s.vsync),
             FpsLimit => s.fps_limit = cycle(&FPS, s.fps_limit, dir),
