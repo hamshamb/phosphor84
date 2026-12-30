@@ -1,0 +1,31 @@
+[package]
+name = "phosphor84"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.88"
+authors = ["hamshamb"]
+description = "PHOSPHOR '84: a collection of eight retro falling-block puzzle cabinets"
+license = "MIT"
+readme = "README.md"
+publish = false
+build = "build.rs"
+
+[dependencies]
+gilrs = "0.11.2"
+macroquad = { version = "0.4", default-features = false }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tinyaudio = "2.0.0"
+
+[build-dependencies]
+embed-resource = "3.0.12"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 2

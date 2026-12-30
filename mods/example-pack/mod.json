@@ -1,0 +1,53 @@
+{
+  "name": "Example Pack",
+  "author": "hamshamb",
+  "description": "Two themes, a song and two rule variants to copy from.",
+  "themes": [
+    {
+      "name": "Sunset",
+      "colors": ["#1a0f2e", "#5c2a6e", "#c8485a", "#f09a5a", "#ffe0a8"]
+    },
+    {
+      "name": "Glacier",
+      "colors": ["#04101c", "#1c4a6e", "#6ab4d8", "#e8f8ff"],
+      "smooth": true,
+      "strength": 0.85
+    }
+  ],
+  "songs": [
+    {
+      "name": "First Light",
+      "tempo": 8,
+      "cabinets": ["cartridge", "super", "pocket-color"],
+      "parts": [
+        { "instrument": "pulse_lead", "pan": -0.2, "score": "E5:2 G5:2 A5:4 | G5:2 E5:2 D5:4 | C5:2 D5:2 E5:2 G5:2 | A5:4 G5:4" },
+        { "instrument": "triangle_bass", "score": "[ A2:2 A3:2 ]x2 [ F2:2 F3:2 ]x2 [ C3:2 C2:2 ]x2 [ G2:2 G3:2 ]x2" },
+        { "instrument": "arp", "pan": 0.3, "score": "[ A4 C5 E5 C5 ]x2 [ F4 A4 C5 A4 ]x2 [ C5 E5 G5 E5 ]x2 [ G4 B4 D5 B4 ]x2" },
+        { "instrument": "drums", "score": "k:2 h:2 s:2 h:2" }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "name": "Turbo",
+      "base": "cartridge",
+      "description": "Faster from the first piece.",
+      "gravity": [30, 26, 22, 18, 15, 12, 10, 8, 6, 5, 4, 3, 2, 1],
+      "das": [12, 4],
+      "line_points": [50, 150, 400, 1500],
+      "drop_points": 1
+    },
+    {
+      "name": "Sprint 40",
+      "base": "super",
+      "description": "40 lines with kicks and a drop key.",
+      "kicks": true,
+      "hard_drop": true,
+      "lock_delay": 30,
+      "lock_resets": 8,
+      "randomizer": "history",
+      "goal": { "lines": 40 },
+      "ranking": "time"
+    }
+  ]
+}
