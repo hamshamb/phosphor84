@@ -63,6 +63,8 @@ pub struct Display {
     dest: Rect,
     seed: u32,
     mesh: Mesh,
+    /// Blends colour like the default but keeps the target opaque, for the ghosting buffer.
+    opaque_blend: Option<Material>,
 }
 
 impl Default for Display {
@@ -87,6 +89,7 @@ impl Display {
             dest: Rect::new(0.0, 0.0, w as f32, h as f32),
             seed: 1,
             mesh: warp_mesh(),
+            opaque_blend: opaque_blend(),
         }
     }
 
@@ -236,12 +239,19 @@ impl Display {
         let alpha = if self.persist_fresh { 1.0 } else { 1.0 - keep };
         self.persist_fresh = false;
         self.scene.texture.set_filter(FilterMode::Nearest);
+        // With the default blend the buffer's alpha would settle at `alpha`, the picture
+        // would then be drawn part transparent over black, and the higher the frame rate the
+        // darker it would get.
+        if let Some(m) = &self.opaque_blend {
+            gl_use_material(m);
+        }
         draw_texture(
             &self.scene.texture,
             0.0,
             0.0,
             Color::new(1.0, 1.0, 1.0, alpha),
         );
+        gl_use_default_material();
         self.persist.texture.clone()
     }
 
@@ -395,6 +405,51 @@ impl Display {
             }
         }
     }
+}
+
+fn opaque_blend() -> Option<Material> {
+    use macroquad::miniquad::{BlendFactor, BlendState, BlendValue, Equation, PipelineParams};
+    const VERTEX: &str = "#version 100
+attribute vec3 position;
+attribute vec2 texcoord;
+attribute vec4 color0;
+varying lowp vec2 uv;
+varying lowp vec4 color;
+uniform mat4 Model;
+uniform mat4 Projection;
+void main() {
+    gl_Position = Projection * Model * vec4(position, 1.0);
+    color = color0 / 255.0;
+    uv = texcoord;
+}";
+    const FRAGMENT: &str = "#version 100
+varying lowp vec4 color;
+varying lowp vec2 uv;
+uniform sampler2D Texture;
+void main() {
+    gl_FragColor = color * texture2D(Texture, uv);
+}";
+    let params = MaterialParams {
+        pipeline_params: PipelineParams {
+            color_blend: Some(BlendState::new(
+                Equation::Add,
+                BlendFactor::Value(BlendValue::SourceAlpha),
+                BlendFactor::OneMinusValue(BlendValue::SourceAlpha),
+            )),
+            alpha_blend: Some(BlendState::new(
+                Equation::Add,
+                BlendFactor::One,
+                BlendFactor::One,
+            )),
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let source = ShaderSource::Glsl {
+        vertex: VERTEX,
+        fragment: FRAGMENT,
+    };
+    load_material(source, params).ok()
 }
 
 fn new_glow(w: u32, h: u32) -> RenderTarget {
